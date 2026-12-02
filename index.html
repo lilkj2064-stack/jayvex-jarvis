@@ -1,1 +1,398 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JayVex JARVIS</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #050914;
+  color: #e9f7ff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 22px;
+  border-bottom: 1px solid #123b58;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: #39caff;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.status {
+  color: #55e6a5;
+  font-size: 12px;
+}
+
+main {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 34px;
+}
+
+.sub {
+  text-align: center;
+  color: #86a9c1;
+}
+
+.orb {
+  width: 145px;
+  height: 145px;
+  margin: 35px auto;
+  border-radius: 50%;
+  border: 2px solid #35caff;
+  box-shadow: 0 0 25px #168acb,
+              inset 0 0 30px #123b70;
+  display: grid;
+  place-items: center;
+  color: #56d9ff;
+  font-size: 48px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 45px #35caff,
+                inset 0 0 35px #123b70;
+  }
+}
+
+.panel {
+  background: #0b1728;
+  border: 1px solid #17466a;
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+#messages {
+  min-height: 160px;
+  max-height: 300px;
+  overflow-y: auto;
+  line-height: 1.6;
+}
+
+.user {
+  color: #55d7ff;
+  margin: 12px 0;
+}
+
+.jarvis {
+  color: #73e6b4;
+  margin: 12px 0;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  background: #06101e;
+  border: 1px solid #23608a;
+  color: white;
+  border-radius: 8px;
+  padding: 13px;
+}
+
+button {
+  background: #087eb4;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #119fdc;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+small {
+  color: #86a9c1;
+}
+
+footer {
+  text-align: center;
+  color: #66849e;
+  padding: 25px;
+}
+
+@media (max-width: 600px) {
+  .controls {
+    flex-wrap: wrap;
+  }
+
+  .controls input {
+    flex-basis: 100%;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">JAYVEX JARVIS</div>
+  <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+<h1>YOUR AI ASSISTANT</h1>
+
+<p class="sub">
+Your AI. Your ideas. Your world.
+</p>
+
+<div class="orb">J</div>
+
+<p class="sub" id="status">
+JARVIS is ready for your commands.
+</p>
+
+<section class="panel">
+
+<h3>AI CONVERSATION</h3>
+
+<div id="messages">
+  <div class="jarvis">
+    JARVIS: Hello! I am JayVex JARVIS. How can I help you?
+  </div>
+</div>
+
+<div class="controls">
+  <input id="prompt" placeholder="Talk to JARVIS..." />
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<div class="actions" style="margin-top:12px">
+  <button onclick="listen()">🎙 Speak</button>
+  <button onclick="toggleVoice()">🔊 Voice On/Off</button>
+  <button onclick="clearChat()">Clear Chat</button>
+</div>
+
+</section>
+
+<section class="panel">
+
+<h3>SYSTEM CONTROLS</h3>
+
+<div class="actions">
+  <button onclick="showTime()">Current Time</button>
+  <button onclick="showDate()">Today's Date</button>
+  <button onclick="greet()">System Greeting</button>
+</div>
+
+<p id="output">
+<small>System controls are ready.</small>
+</p>
+
+</section>
+
+<footer>
+JAYVEX JARVIS · PERSONAL AI PROJECT
+</footer>
+
+</main>
+
+<script>
+
+let voiceEnabled = true;
+
+function addMessage(type, text) {
+  const messages = document.getElementById("messages");
+
+  const div = document.createElement("div");
+  div.className = type;
+
+  div.textContent =
+    (type === "user" ? "YOU: " : "JARVIS: ") + text;
+
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function speak(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  speechSynthesis.speak(speech);
+}
+
+function reply(message) {
+  const q = message.toLowerCase();
+  let answer;
+
+  if (q.includes("hello") || q.includes("hi")) {
+    answer = "Hello! JayVex JARVIS is ready to help.";
+  }
+
+  else if (q.includes("your name")) {
+    answer = "I am JayVex JARVIS, your personal assistant.";
+  }
+
+  else if (q.includes("time")) {
+    answer = "The time is " +
+      new Date().toLocaleTimeString();
+  }
+
+  else if (q.includes("date")) {
+    answer = "Today is " +
+      new Date().toLocaleDateString();
+  }
+
+  else if (q.includes("who made you")) {
+    answer = "I was created as the JayVex JARVIS project.";
+  }
+
+  else if (q.includes("how are you")) {
+    answer = "All systems are running. How can I help?";
+  }
+
+  else if (q.includes("help")) {
+    answer = "You can ask me about the time, date, my name, or say hello. My full AI connection is not set up yet.";
+  }
+
+  else {
+    answer = "I received your message. My full AI brain is not connected yet. We will add that in a future step.";
+  }
+
+  addMessage("jarvis", answer);
+  speak(answer);
+}
+
+function sendMessage() {
+  const input = document.getElementById("prompt");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  addMessage("user", message);
+
+  input.value = "";
+
+  reply(message);
+}
+
+document.getElementById("prompt")
+.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    sendMessage();
+  }
+});
+
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("status").textContent =
+      "Voice recognition is not supported in this browser.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+
+  recognition.onstart = function() {
+    document.getElementById("status").textContent =
+      "Listening...";
+  };
+
+  recognition.onresult = function(event) {
+    document.getElementById("prompt").value =
+      event.results[0][0].transcript;
+
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").textContent =
+      "Microphone unavailable. Check browser permission.";
+  };
+
+  recognition.onend = function() {
+    document.getElementById("status").textContent =
+      "JARVIS is ready.";
+  };
+
+  recognition.start();
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+
+  document.getElementById("status").textContent =
+    voiceEnabled ? "Voice enabled." : "Voice disabled.";
+
+  if (!voiceEnabled) {
+    speechSynthesis.cancel();
+  }
+}
+
+function showTime() {
+  document.getElementById("output").textContent =
+    "Current time: " +
+    new Date().toLocaleTimeString();
+}
+
+function showDate() {
+  document.getElementById("output").textContent =
+    "Today's date: " +
+    new Date().toLocaleDateString();
+}
+
+function greet() {
+  document.getElementById("output").textContent =
+    "Welcome back! JayVex JARVIS is ready.";
+}
+
+function clearChat() {
+  document.getElementById("messages").textContent = "";
+}
+
+</script>
+
+</body>
+</html>
